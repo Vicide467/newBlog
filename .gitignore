@@ -1,9 +1,22 @@
+# Python environment
 venv/
 .venv/
-.env/
 __pycache__/
 *.py[cod]
-*'sqlite3
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and backups
 *.db
+*.db.*
 *.bak
-.pytest_cache/'
+*.sqlite
+*.sqlite3
+
+# Tests and coverage
+.pytest_cache/
+.coverage
+htmlcov/
