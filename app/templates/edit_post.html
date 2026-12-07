@@ -1,0 +1,35 @@
+{% extends "base.html" %} {% block title %} Edit Post {% endblock %} {% block
+content %}
+<div class="form-page">
+  <h1>Edit Post</h1>
+
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <p>
+      {{ form.title.label }} {{ form.title() }} {% for error in
+      form.title.errors %}
+      <span class="field-error">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+
+    <p>
+      {{ form.body.label }} {{ form.body() }} {% for error in form.body.errors
+      %}
+      <span class="field-error">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+
+    {{ form.submit(value="Update") }}
+  </form>
+
+  <form
+    class="delete-form"
+    method="POST"
+    action="{{ url_for('main.delete_post', post_id=post.id) }}"
+  >
+    <button type="submit" onclick="return confirm('Delete this post?');">
+      Delete
+    </button>
+  </form>
+</div>
+{% endblock %}

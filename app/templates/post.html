@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ post.title }}
+{% endblock %}
+
+{% block content %}
+<article class="post-card">
+    <h1>{{post.title}}</h1>
+    <p class="meta">By <a href="{{ url_for('main.user', username=post.author.username) }}"> {{post.author.username}}</a><br>
+        Posted {{ post.created_at.strftime("%B %d, %Y") }}</p>
+    <p>{{post.body}}</p>
+{% if current_user.is_authenticated and post.author == current_user %}
+        <div class="post-actions">
+            <a href="{{url_for('main.edit_post', post_id=post.id)}}" class="mini-btn">Edit</a>
+
+            <form method="POST" action="{{url_for('main.delete_post', post_id=post.id)}}">
+
+                <button class="mini-btn danger" type="submit">Delete</button>
+            </form>
+        </div>
+{% endif %}
+
+    <a class="mini-btn" href="{{ url_for('main.index') }}">Back to posts</a>
+</article>
+{% endblock %}

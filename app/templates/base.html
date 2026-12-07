@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Tech2Me{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="topbar">
+      <a class="nav-brand" href="{{ url_for('main.index') }}">
+        <img
+          src="{{ url_for('static', filename='images/logo-removebg-preview.png') }}"
+          alt="Tech2Me"
+        />
+      </a>
+      <div class="nav-links">
+        
+        {% if request.endpoint in ['main.register', 'main.login'] %}
+                <a href="{{ url_for('main.register') }}">Register</a>
+                <a href="{{ url_for('main.login') }}">Login</a>
+
+        {% else %}
+                <a href="{{ url_for('main.index') }}">Home</a>
+                <a href="{{ url_for('main.contact') }}">Contact</a>
+        
+            {% if current_user.is_anonymous %}
+            <a href="{{ url_for('main.login') }}">Login</a>
+            {% else %}
+            <a href="{{ url_for('main.user', username=current_user.username) }}">Profile</a>
+             
+            <a href="{{ url_for('main.logout') }}">Logout</a>
+            {% endif %}
+
+            {% if current_user.is_admin %}
+                <a href="{{url_for('main.pending_posts')}}">Review posts</a>
+            {% endif %}
+
+        {% endif %}
+
+      </div>
+    </nav>
+
+    {% with messages = get_flashed_messages() %} {% if messages %}
+    <div class="flash-container">
+      {% for message in messages %}
+      <div class="flash-message">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %} {% endwith %}
+
+{% if request.endpoint in ['main.register', 'main.login'] %}
+    <header class="site-header">
+      <h1>Welcome to Tech2Me</h1>
+      <p>Tech worth talking about.</p>
+    </header>
+{% endif %}
+    <main class="page-shell">{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+      <p>Flask project 2026.</p>
+    </footer>
+  </body>
+</html>

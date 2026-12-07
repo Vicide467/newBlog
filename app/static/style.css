@@ -1,0 +1,442 @@
+:root {
+  /* Muted brand colors keep the pages calm while text remains clear. */
+  --bg: #f4f7f5;
+  --panel: #ffffff;
+  --panel-soft: #e8f0ed;
+  --ink: #26332f;
+  --muted: #5c6b66;
+  --primary: #477c78;
+  --primary-dark: #315e59;
+  --accent: #d49a83;
+  --border: #d8e2de;
+  --success: #2f7058;
+  --danger: #a84440;
+  --shadow: 0 8px 22px rgba(38, 51, 47, 0.07);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: linear-gradient(180deg, #eaf1ee 0, var(--bg) 300px);
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--primary-dark);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(71, 124, 120, 0.3);
+  outline-offset: 2px;
+}
+
+/* The white navigation lets the exported logo's white canvas blend in. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem max(1.25rem, calc((100% - 1100px) / 2));
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 3px 12px rgba(38, 51, 47, 0.05);
+}
+
+.nav-brand {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.nav-brand img {
+  width: 220px;
+  height: 64px;
+  object-fit: cover;
+  object-position: center;
+  margin-left: -50px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.nav-links a:hover {
+  background: var(--panel-soft);
+  color: var(--primary-dark);
+}
+
+.site-header {
+  padding: 2.6rem 1.25rem 2.2rem;
+  text-align: center;
+  background: linear-gradient(135deg, #e7f0ed 0%, #f8f4f1 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header h1 {
+  margin-bottom: 0.3rem;
+  color: var(--primary-dark);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.35rem;
+  font-weight: 600;
+}
+
+.site-header p {
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.page-shell {
+  width: min(1100px, 100% - 2.5rem);
+  min-height: 55vh;
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+main {
+  padding: 0.5rem 0;
+}
+
+h1,
+h2,
+h3 {
+  margin-bottom: 0.65rem;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin-bottom: 0.65rem;
+}
+
+/* Repeated posts get a quiet surface, not a heavy card effect. */
+.post-card,
+.profile-page,
+form,
+.flash-container {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.post-card {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+}
+
+.post-card h3 {
+  margin-bottom: 0.25rem;
+}
+
+.post-card .meta,
+.meta {
+  margin-bottom: 0.7rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.post-card p {
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.post-actions,
+.feed-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.feed-header {
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.post-actions {
+  margin-top: 1rem;
+}
+
+.post-actions .mini-btn,
+.post-actions button {
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.9rem;
+}
+
+.mini-btn,
+.primary-link,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.primary-link {
+  min-height: 2.8rem;
+  padding-inline: 1rem;
+}
+
+.mini-btn:hover,
+.primary-link:hover,
+button:hover {
+  background: var(--primary-dark);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.mini-btn.danger {
+  background: var(--danger);
+}
+
+.mini-btn.danger:hover {
+  background: #873631;
+}
+
+.post-actions form {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Forms share spacing and focus styles so validation stays easy to follow. */
+form {
+  width: min(720px, 100%);
+  margin: 1rem 0;
+  padding: 1.25rem;
+}
+
+form p {
+  margin-bottom: 0.9rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  margin-bottom: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #bccbc5;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--primary);
+  outline: 3px solid rgba(71, 124, 120, 0.16);
+}
+
+input[type="checkbox"] {
+  width: auto;
+  margin: 0 0.4rem 0 0;
+  accent-color: var(--primary);
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+button[type="submit"] {
+  min-width: 130px;
+}
+
+.field-error {
+  display: block;
+  margin-top: -0.35rem;
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.flash-container {
+  width: min(1100px, 100% - 2.5rem);
+  margin: 1rem auto 0;
+  padding: 0.8rem 1rem;
+  border-color: #c8ddd2;
+  background: #edf5ef;
+}
+
+.flash-message {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+}
+
+.pagination a,
+.pagination strong {
+  display: inline-flex;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.pagination strong {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.profile-page {
+  padding: 1.25rem;
+}
+
+.profile-page hr {
+  margin: 1rem 0 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.site-footer {
+  padding: 1.4rem 1rem 1.8rem;
+  border-top: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--muted);
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.55rem 1rem 0.7rem;
+  }
+
+  .nav-brand {
+    align-self: center;
+    height: 30px;
+    padding-bottom: 20px;
+  }
+
+  .nav-brand img {
+    width: 188px;
+    height: 56px;
+    margin: auto;
+  }
+
+  .nav-links {
+    justify-content: center;
+    width: 100%;
+    gap: 0.15rem;
+  }
+
+  .nav-links a {
+    padding: 0.4rem 0.55rem;
+  }
+
+  .site-header {
+    padding: 2rem 1rem 1.6rem;
+  }
+
+  .site-header h1 {
+    font-size: 2rem;
+  }
+
+  .page-shell {
+    width: min(100% - 2rem, 1100px);
+    padding: 1.5rem 0 2.25rem;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+}

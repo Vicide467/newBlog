@@ -1,0 +1,32 @@
+{% extends "base.html" %} {% block title %} {{title}} {% endblock %} {% block
+content %}
+<main>
+  <h1>Login</h1>
+  <h3>Welcome back user, enter your details to login</h3>
+  <form action="" method="post" novalidate>
+    {{form.hidden_tag()}}
+    <p>
+      {{form.username.label}} {{form.username()}} {% for error in
+      form.username.errors %}
+      <span class="field-error">[{{error}}]</span>
+      {% endfor %}
+    </p>
+
+    <p>
+      {{form.password.label}} {{form.password()}} {% for error in
+      form.password.errors %}
+      <span class="field-error">[{{error}}]</span>
+      {% endfor %}
+    </p>
+    <p>{{form.remember_me()}} {{form.remember_me.label}}</p>
+
+    <p>{{form.submit()}}</p>
+
+  </form>
+
+  <p>
+    <a href="{{url_for('main.register') }}" style="text-decoration: underline;">Register </a>if you don't already
+    have an account
+  </p>
+</main>
+{% endblock %}

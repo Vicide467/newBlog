@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Verify email{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Verify your email</h1>
+  <p>Enter the six-digit code shown in the Flask server terminal.</p>
+  <p>The code expires after 10 minutes.</p>
+
+  <form method="POST">
+    {{ form.hidden_tag() }}
+
+    <p>
+      {{ form.code.label }}
+      {{ form.code(inputmode="numeric", autocomplete="one-time-code") }}
+
+      {% for error in form.code.errors %}
+        <span class="field-error">{{ error }}</span>
+      {% endfor %}
+    </p>
+
+    {{ form.submit() }}
+  </form>
+</section>
+{% endblock %}

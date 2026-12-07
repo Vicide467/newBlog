@@ -1,0 +1,81 @@
+{% extends "base.html" %} {% block title %} {{ title }} {% endblock %} {%
+block content %}
+<div class="feed-header">
+  <a class="primary-link" href="{{ url_for('main.create_post') }}"
+    >Create a post</a
+  >
+</div>
+<form method="GET" action="{{url_for('main.index')}}">
+  <label for="post-search">Search posts</label>
+  <input id="post-search" type="search" name="q" value="{{query_text}}" placeholder="Search titles or post text">
+  <button type="submit">Search</button>
+</form>
+{% for post in posts.items %}
+  <div class="post-card">
+    <p class="meta">
+      By <strong>{{ post.author.username }}</strong><br>
+      Posted {{ post.created_at.strftime("%B %d, %Y") }}
+    </p>
+    <h3>
+      <a href="{{ url_for('main.post_detail', post_id=post.id) }}">{{ post.title }}</a>
+    </h3>
+    <p>
+      {{ post.body[:200] }}
+      {% if post.body|length > 200%}...
+       <a href="{{ url_for('main.post_detail', post_id=post.id) }}">Read more</a>
+      {% endif %}
+    </p>
+   
+    {% if current_user.is_authenticated and post.author == current_user %}
+    <div class="post-actions">
+      <a class="mini-btn" href="{{ url_for('main.edit_post', post_id=post.id) }}"
+        >Edit</a
+      >
+      <form
+        method="POST"
+        action="{{ url_for('main.delete_post', post_id=post.id) }}"
+        onsubmit="return confirm('Delete this post?');"
+      >
+        <button class="mini-btn danger" type="submit">Delete</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+
+{% else %}
+
+<div class="post-card">
+{% if query_text %}
+  <h2>No posts found</h2>
+  <p>No posts matched "{{ query_text }}". Try another search.</p>
+  <a class="primary-link" href="{{url_for('main.index')}}">Show all posts</a>
+{% else %}
+
+  <h2>No posts yet</h2>
+  <p>Be the first to share a post about tech.</p>
+  {% if current_user.is_authenticated %}
+    <a class="primary-link" href="{{url_for('main.create_post')}}">Post something</a>
+  {% else %}
+    <p>
+      <a class="primary-link" href="{{url_for('main.login')}}">Login</a> or <a href="{{url_for('main.register') }}" style="text-decoration: underline;">register</a> if you don't already have an account
+    </p>
+  {% endif %}
+
+{% endif %}
+</div>
+{% endfor %}
+
+<div class="pagination">
+  {% for page_number in posts.iter_pages() %}
+    {% if page_number %}
+      {% if page_number == posts.page %}
+        <strong>{{ page_number }}</strong>
+      {% else %}
+        <a href="{{url_for('main.index', page=page_number, q=query_text )}}">{{ page_number }}</a>
+      {% endif %}
+    {% else %}
+      <span>...</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

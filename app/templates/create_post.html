@@ -1,0 +1,24 @@
+{% extends "base.html" %} {% block title %} Create post {% endblock %} {% block
+content %}
+<div class="form-page">
+  <h1>Create a Post</h1>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <p>
+      {{ form.title.label }} {{ form.title(placeholder="Enter post title") }} {%
+      for error in form.title.errors %}
+      <span class="field-error">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+
+    <p>
+      {{ form.body.label }} {{ form.body(placeholder="What's on your mind...")
+      }} {% for error in form.body.errors %}
+      <span class="field-error">[{{ error }}]</span>
+      {% endfor %}
+    </p>
+
+    {{ form.submit(value="Post") }}
+  </form>
+</div>
+{% endblock %}
