@@ -12,5 +12,8 @@ class Config:
 
     SQLALCHEMY_DATABASE_URI = "sqlite:///"+os.path.join(basedir, "blog.db")
 
-    RESEND_API_KEY = os.environ.get("RESEND_API_KEY")
-    EMAIL_FROM = os.environ.get("EMAIL_FROM")
+    MAILTRAP_HOST = os.environ.get("MAILTRAP_HOST")
+    MAILTRAP_PORT = int(os.environ.get("MAILTRAP_PORT", "2525"))
+    MAILTRAP_USERNAME = os.environ.get("MAILTRAP_USERNAME")
+    MAILTRAP_PASSWORD = os.environ.get("MAILTRAP_PASSWORD")
+    MAIL_FROM = os.environ.get("MAIL_FROM")

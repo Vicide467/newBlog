@@ -19,7 +19,8 @@ from datetime import datetime, timedelta, timezone
 
 from flask import current_app
 from werkzeug.security import check_password_hash, generate_password_hash
-import resend
+import smtplib
+from email.message import EmailMessage
 
 
 main = Blueprint("main", __name__)
@@ -198,9 +199,13 @@ def account_email():
         if existing_user and existing_user.id != current_user.id:
             form.email.errors.append("That email address is already in use.")
         else:
-            api_key = current_app.config.get("RESEND_API_KEY")
-            email_from = current_app.config.get("EMAIL_FROM")
-            if not api_key or not email_from:
+            host = current_app.config.get("MAILTRAP_HOST")
+            port = current_app.config.get("MAILTRAP_PORT")
+            username = current_app.config.get("MAILTRAP_USERNAME")
+            password = current_app.config.get("MAILTRAP_PASSWORD")
+            mail_from = current_app.config.get("MAIL_FROM")
+
+            if not all([host, port, username, password, mail_from]):
                 abort(503, description="Email delivery is not configured.")
 
             if current_user.email == email and current_user.email_verified:
@@ -219,22 +224,22 @@ def account_email():
                 timezone.utc
             ) + timedelta(minutes=10)
             current_user.email_verification_attempts = 0
-            resend.api_key = current_app.config["RESEND_API_KEY"]
-
             try:
-                resend.Emails.send(
-                    {
-                        "from": current_app.config["EMAIL_FROM"],
-                        "to": [email],
-                        "subject": "verify your email",
-                        "html": (
-                            f"<p>Your verification code is "
-                            f"<strong>{verification_code}</strong>.</p>"
-                            "<p>This code expires in 10 minutes.</p>"
-                        ),
-                    }
+                message = EmailMessage()
+                message["Subject"] = "Verify your email."
+                message["From"] = mail_from
+                message["To"] = email
+                message.set_content(
+                    f"Your verification code is {verification_code}."
+                    
+                    "This code expires in 10 mins."
                 )
-            except Exception:
+
+                with smtplib.SMTP(host, port) as server:
+                    server.starttls()
+                    server.login(username, password)
+                    server.send_message(message)
+            except (smtplib.SMTPException, OSError):
                 db.session.rollback()
                 flash("The verification email could not be sent. Please try again.")
                 return redirect(url_for("main.account_email"))

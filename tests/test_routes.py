@@ -1,6 +1,7 @@
 import os
 import secrets
 import unittest
+import smtplib
 from unittest.mock import patch
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
@@ -42,8 +43,11 @@ class BlogRoutesTest(unittest.TestCase):
                     "SECRET_KEY": TEST_SECRET_KEY,
                     "SQLALCHEMY_DATABASE_URI": "sqlite://",
                     "WTF_CSRF_ENABLED": True,
-                    "RESEND_API_KEY": "test-key",
-                    "EMAIL_FROM": "test@example.com",
+                    "MAILTRAP_HOST": "sandbox.smtp.mailtrap.io",
+                    "MAILTRAP_PORT": 2525,
+                    "MAILTRAP_USERNAME": "test-user",
+                    "MAILTRAP_PASSWORD": "test-password",
+                    "MAIL_FROM": "test@example.com",
                 }
         )
         self.client = self.app.test_client()
@@ -186,7 +190,7 @@ class BlogRoutesTest(unittest.TestCase):
             viewer = db.session.get(User, self.viewer_id)
             self.assertIsNone(viewer.email)
 
-    @patch("app.routes.resend.Emails.send")
+    @patch("app.routes.smtplib.SMTP")
     def test_account_email_update_creates_verification_request(self, mock_send):
         self.login_as(self.viewer_id)
         csrf_token = self.get_csrf_token("/account/email")
@@ -244,10 +248,10 @@ class BlogRoutesTest(unittest.TestCase):
             self.assertIsNone(viewer.email_verification_expires_at)
             self.assertEqual(viewer.email_verification_attempts, 0)
 
-    @patch("app.routes.resend.Emails.send")
+    @patch("app.routes.smtplib.SMTP")
     def test_account_email_send_failure_does_not_save_verification(self, mock_send):
         self.login_as(self.viewer_id)
-        mock_send.side_effect = Exception("Delivery failed")
+        mock_send.side_effect = smtplib.SMTPException("Delivery failed")
         csrf_token = self.get_csrf_token("/account/email")
 
         response = self.client.post(
