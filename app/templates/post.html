@@ -21,6 +21,21 @@
         </div>
 {% endif %}
 
+{% if current_user.is_authenticated and post.author != current_user %}
+<form method="post" action="{{ url_for('main.report_post', post_id=post.id)  }}">
+    {{ form.hidden_tag() }}
+    <p>
+        {{ form.reason.label }}
+        {{ form.reason() }}
+        {% for error in form.reason.errors %}
+            <span class="field-error">{{ error }}</span>
+        {% endfor %}
+    </p>
+   
+    <p>{{ form.submit() }}</p>
+</form>
+{% endif %}
+
     <a class="mini-btn" href="{{ url_for('main.index') }}">Back to posts</a>
 </article>
 {% endblock %}

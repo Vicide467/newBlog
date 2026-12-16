@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, StringField, SubmitField, TextAreaField
+from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Email, Length, Regexp
 
 
@@ -44,6 +44,19 @@ class PostForm(FlaskForm):
     title = StringField("Title", validators=[DataRequired(), Length(max=120)])
     body = TextAreaField("Body", validators=[DataRequired()])
     submit = SubmitField("Save post")
+
+class ReportForm(FlaskForm):
+    reason = SelectField(
+        "Reason",
+        choices=[
+            ("spam", "Spam"),
+            ("harmful", "Harmful or abusive"),
+            ("misinformation", "Misinformation"),
+            ("other", "Other")
+        ],
+        validators=[DataRequired()],
+    )
+    submit = SubmitField("Submit report")
 
 class ModerationForm(FlaskForm):
     pass

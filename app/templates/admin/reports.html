@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %} Reported Posts {% endblock %}
+
+{% block content %}
+<h1>Reported Posts</h1>
+{{ form.hidden_tag() }}
+
+
+
+{% for report in reports %}
+<article class="post-card">
+    <h2>{{ report.post.title }}</h2>
+    <p>{{ report.post.body }}</p>
+    <p>Reason: {{ report.reason }}</p>
+    <p>Status: {{ report.post.status|capitalize }}</p>
+    
+<form method="POST"
+      action="{{ url_for('main.toggle_post_visibility', post_id=report.post.id) }}">
+  {{ form.hidden_tag() }}
+  <button class="mini-btn" type="submit">
+    {% if report.post.status == "hidden" %}Show post{% else %}Hide post{% endif %}
+  </button>
+</form>
+
+</article>
+{% else %}
+    <p>No unresolved reports.</p>
+{% endfor %}
+{% endblock %}

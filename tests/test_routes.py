@@ -6,12 +6,12 @@ from unittest.mock import patch
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash
+from app.models import Post, PostReport, User
 
 TEST_SECRET_KEY = secrets.token_hex(32)
 os.environ["SECRET_KEY"] = TEST_SECRET_KEY
 
 from app import create_app, db
-from app.models import Post, User
 
 
 class CsrfTokenParser(HTMLParser):
@@ -369,6 +369,30 @@ class BlogRoutesTest(unittest.TestCase):
             self.assertFalse(viewer.email_verified)
             self.assertEqual(viewer.email_verification_attempts, 5)
 
+    def test_verified_user_post_publishes_immediately(self):
+        self.login_as(self.author_id)
+        csrf_token = self.get_csrf_token("/create_post")
+
+        response = self.client.post(
+            "/create_post",
+            data={
+                "title": "Immediately visible post",
+                "body": "A  verified author's new post.",
+                "csrf_token": csrf_token,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            post = Post.query.filter_by(
+                user_id=self.author_id,
+                title="Immediately visible post",
+            ).one()
+            self.assertEqual(post.status, "published")
+
+        homepage = self.client.get("/")
+        self.assertIn(b"Immediately visible post", homepage.data)
+
 
     def test_unverified_user_cannot_create_posts(self):
         self.login_as(self.viewer_id)
@@ -411,23 +435,101 @@ class BlogRoutesTest(unittest.TestCase):
             post = db.session.get(Post, post_id)
             self.assertEqual(post.title, "Original title")
             
-                         
-    
 
-    def test_admin_queue_requires_admin_access(self):
-        self.create_post(self.author_id, "Waiting for review")
+    def test_post_report_starts_unresolved(self):
+        post_id = self.create_post(
+            self.author_id,
+            "Reported post",
+            status="published",
+        )
 
-        response = self.client.get("/admin/posts/pending")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/login", response.headers["Location"])
+        with self.app.app_context():
+            report = PostReport(
+                reason="Spam",
+                post_id=post_id,
+                reporter_id=self.viewer_id,
+            )
+            db.session.add(report)
+            db.session.commit()
 
+            saved_report = db.session.get(PostReport, report.id)
+            self.assertEqual(saved_report.reason, "Spam")
+            self.assertFalse(saved_report.resolved)
+            self.assertEqual(saved_report.post_id, post_id)
+            self.assertEqual(saved_report.reporter_id, self.viewer_id)
+
+    def test_logged_in_user_can_report_post(self):
+        post_id = self.create_post(
+            self.author_id,
+            "Reportable post",
+            status="published",
+        )
         self.login_as(self.viewer_id)
-        self.assertEqual(self.client.get("/admin/posts/pending").status_code, 403)
+        csrf_token = self.get_csrf_token(f"/post/{post_id}")
 
+        response = self.client.post(
+            f"/post/{post_id}/report",
+            data={
+                "reason": "spam",
+                "csrf_token": csrf_token,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            report = PostReport.query.filter_by(
+                post_id=post_id,
+                reporter_id=self.viewer_id,
+            ).one()
+            self.assertEqual(report.reason, "spam")
+            self.assertFalse(report.resolved)
+
+    def test_logged_in_user_cannot_report_post_twice(self):
+        post_id = self.create_post(
+            self.author_id,
+            "Duplicate report test",
+            status="published",
+        )
+        self.login_as(self.viewer_id)
+        csrf_token = self.get_csrf_token(f"/post/{post_id}")
+
+        for reason in ("spam", "harmful"):
+            response = self.client.post(
+                f"/post/{post_id}/report",
+                data={
+                    "reason": reason,
+                    "csrf_token": csrf_token,
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+
+        with self.app.app_context():
+            report_count = PostReport.query.filter_by(
+                post_id=post_id,
+                reporter_id=self.viewer_id,
+            ).count()
+            self.assertEqual(report_count, 1)
+
+    def test_admin_can_toggle_post_visibility(self):
+        post_id = self.create_post(
+            self.author_id,
+            "Visible then hidden",
+            status="published",
+        )
         self.login_as(self.admin_id)
-        response = self.client.get("/admin/posts/pending")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Waiting for review", response.data)
+
+        csrf_token = self.get_csrf_token("/admin/reports")
+        response = self.client.post(
+            f"/admin/posts/{post_id}/toggle-visibility",
+            data={"csrf_token": csrf_token},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            self.assertEqual(db.session.get(Post,post_id).status, "hidden")
+
+        self.assertEqual(self.client.get(f"/post/{post_id}").status_code, 404)
+    
 
     def test_users_can_only_edit_or_delete_their_own_posts(self):
         own_post_id = self.create_post(self.author_id, "Author post")
@@ -462,33 +564,6 @@ class BlogRoutesTest(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(db.session.get(Post, own_post_id))
 
-    def test_moderation_requires_valid_csrf_and_updates_status(self):
-        approved_id = self.create_post(self.author_id, "Approved post")
-        rejected_id = self.create_post(self.author_id, "Rejected post")
-        self.login_as(self.admin_id)
-
-        queue_token = self.get_csrf_token("/admin/posts/pending")
-        response = self.client.post(
-            f"/admin/posts/{approved_id}/approve",
-            data={"csrf_token": queue_token},
-        )
-        self.assertEqual(response.status_code, 302)
-        with self.app.app_context():
-            self.assertEqual(db.session.get(Post, approved_id).status, "published")
-
-        response = self.client.post(f"/admin/posts/{rejected_id}/reject")
-        self.assertEqual(response.status_code, 400)
-        with self.app.app_context():
-            self.assertEqual(db.session.get(Post, rejected_id).status, "pending")
-
-        queue_token = self.get_csrf_token("/admin/posts/pending")
-        response = self.client.post(
-            f"/admin/posts/{rejected_id}/reject",
-            data={"csrf_token": queue_token},
-        )
-        self.assertEqual(response.status_code, 302)
-        with self.app.app_context():
-            self.assertEqual(db.session.get(Post, rejected_id).status, "rejected")
 
     def test_public_pages_and_profiles_only_expose_published_posts(self):
         pending_id = self.create_post(self.author_id, "Pending visibility post")

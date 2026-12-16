@@ -10,8 +10,9 @@ from app.forms import (
     ModerationForm,
     PostForm,
     RegisterForm,
+    ReportForm,
 )
-from app.models import Post, User
+from app.models import Post, PostReport, User
 from functools import wraps
 
 import secrets
@@ -65,44 +66,64 @@ def index():
 @main.route("/post/<int:post_id>")
 def post_detail(post_id):
     post = Post.query.filter_by(id=post_id, status="published").first_or_404()
-    return render_template("post.html", post=post)
+    return render_template("post.html", post=post, form=ReportForm())
 
-
-@main.route("/admin/posts/pending")
+@main.route("/admin/reports")
 @admin_required
-def pending_posts():
-    posts = Post.query.filter_by(status="pending").order_by(Post.created_at.asc()).all()
-    return render_template(
-        "admin/pending_posts.html", posts=posts, form=ModerationForm()
+def reported_posts():
+    reports = PostReport.query.filter_by(resolved=False).order_by(
+        PostReport.created_at.desc()
+    ).all()
+    return render_template("admin/reports.html", reports=reports, form=ModerationForm())
+
+@main.route("/admin/posts/<int:post_id>/toggle-visibility", methods=["POST"])
+@admin_required
+def toggle_post_visibility(post_id):
+    form = ModerationForm()
+    if not form.validate_on_submit():
+        abort(400)
+
+    post = Post.query.filter_by(id=post_id).first_or_404()
+
+    if post.status == "hidden":
+        post.status = "published"
+        flash("Post is now visible.")
+    else:
+        post.status = "hidden"
+        flash("Post is now hidden.")
+
+    db.session.commit()
+    return redirect(url_for("main.reported_posts"))
+
+@main.route("/post/<int:post_id>/report", methods=["POST"])
+@login_required
+def report_post(post_id):
+    post = Post.query.filter_by(id=post_id, status="published").first_or_404()
+    form =ReportForm()
+
+    if not form.validate_on_submit():
+        abort(400)
+
+    existing = PostReport.query.filter_by(
+        post_id=post.id,
+        reporter_id=current_user.id,
+    ).first()
+
+    if existing:
+        flash("You have already reported this post.")
+        return redirect(url_for("main.post_detail", post_id=post.id))
+
+    report = PostReport(
+        reason=form.reason.data,
+        post_id=post.id,
+        reporter_id=current_user.id,
     )
-
-
-@main.route("/admin/posts/<int:post_id>/approve", methods=["POST"])
-@admin_required
-def approve_post(post_id):
-    form = ModerationForm()
-    if not form.validate_on_submit():
-        abort(400)
-
-    post = Post.query.filter_by(id=post_id, status="pending").first_or_404()
-    post.status = "published"
+    db.session.add(report)
     db.session.commit()
-    flash("Post approved and published.")
-    return redirect(url_for("main.pending_posts"))
 
+    flash("Post reported. An admin will review it.")
+    return redirect (url_for("main.post_detail", post_id=post.id))
 
-@main.route("/admin/posts/<int:post_id>/reject", methods=["POST"])
-@admin_required
-def reject_post(post_id):
-    form = ModerationForm()
-    if not form.validate_on_submit():
-        abort(400)
-
-    post = Post.query.filter_by(id=post_id, status="pending").first_or_404()
-    post.status = "rejected"
-    db.session.commit()
-    flash("Post rejected.")
-    return redirect(url_for("main.pending_posts"))
 
 
 # ==============================================
@@ -332,7 +353,7 @@ def create_post():
         return redirect(url_for("main.account_email"))
     form = PostForm()
     if form.validate_on_submit():
-        post = Post(title=form.title.data, body=form.body.data, author=current_user)
+        post = Post(title=form.title.data, body=form.body.data, author=current_user, status="published")
         db.session.add(post)
         db.session.commit()
 

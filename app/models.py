@@ -37,3 +37,17 @@ class Post(db.Model):
 
     def __repr__(self):
         return f"<Post {self.title}>"
+
+class PostReport(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    reason = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc),)
+    resolved = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    post_id = db.Column(db.Integer, db.ForeignKey("post.id"), nullable=False)
+    reporter_id = db.Column(db.Integer,db.ForeignKey("user.id"), nullable=False)
+
+    post = db.relationship("Post", backref="reports")
+    reporter = db.relationship("User", backref="reports")
+
+    def __repr__(self):
+        return f"<PostReport {self.id}>"
