@@ -42,8 +42,11 @@ Build a professional public blog with a reliable foundation that can be extended
 - Extended route tests to check that registration saves the email and leaves it unverified, and rejects duplicate addresses, including a differently capitalized duplicate.
 - Blocked unverified users from creating or editing posts while leaving public browsing available. Tests cover GET and POST attempts, confirm an unverified user's edit leaves the post unchanged, and preserve the verified author's successful edit path.
 - Added a test that existing signed-in users cannot add an email already assigned to another account. The duplicate is rejected before verification-code generation.
-- The latest reported route-test run passed all 14 tests using the guarded in-memory SQLite setup. The suite covers registration, duplicate emails, account-email updates, verification success/failure/expiry/attempt limits, posting restrictions, moderation, ownership, public visibility, and profiles. The real `blog.db` must remain untouched by tests.
+- The latest reported route-test run passed all 20 tests using the guarded in-memory SQLite setup. The suite covers registration, duplicate emails, account-email updates, verification success/failure/expiry/attempt limits, posting restrictions, moderation, ownership, public visibility, and profiles. The real `blog.db` must remain untouched by tests.
 - Added automated coverage for valid account-email updates, normalized email storage, verification-code creation, successful verification, incorrect codes, expired codes, and the five-attempt limit. These tests use guarded in-memory SQLite and must not change `blog.db`.
+- The latest route-test run passed the publication, report creation, duplicate-report, and admin visibility-toggle feature tests using guarded in-memory SQLite.
+- Verified users' newly created posts publish immediately. Existing posts are preserved, and the old pending/rejected approval template and routes are no longer active.
+- Added a `PostReport` model and migration for unresolved reports with post/reporting-user relationships. Users can submit one report per post, and admins can view unresolved reports and toggle a post between published and hidden without deleting it.
 
 ## Current state
 
@@ -52,33 +55,30 @@ Build a professional public blog with a reliable foundation that can be extended
 - `User` has username, nullable unique email, email verification status/code fields, password hash, and admin flag; `Post` has `pending`, `published`, or `rejected` status. Email remains nullable in the schema to support existing accounts adding it after login, while the registration form requires it for new accounts.
 - The profile route is implemented so the owner and admins can see all of that user's posts, while other signed-in users see only published posts. Manual checks confirmed the author, other-user, and admin-queue cases.
 - An earlier test-isolation bug accidentally removed the original `user` and `post` tables; the old account/post rows were lost when the tables were recreated. The user chose to proceed with fresh local data. The current database was confirmed to have 3 users and 4 posts after the email migrations. A fresh backup was created before the verification-code-field migration. Preserve the current data; do not delete, recreate, stamp, or reset the database.
-- The account email and verification-code flow works locally, but the code is printed in the Flask terminal; no email is sent. This is for local development only.
-- New registrations require a unique email, and existing accounts can add one after login. Unverified users may browse but are blocked from creating or editing posts.
-- Fourteen automated route tests currently pass. They cover registration, duplicate emails, account-email updates, verification success/failure/expiry/attempt limits, posting restrictions, moderation, ownership, public visibility, and profiles. They use `sqlite://` configured before SQLAlchemy initialization and assert the database is truly in-memory before creating or dropping tables. Never remove this guard or point test setup at `blog.db`.
-- The app is currently run with debug mode for local development only. Disable debug mode before deployment; never expose or commit `SECRET_KEY`, email-provider credentials, or verification codes.
-- SQLAlchemy emits a non-blocking `LegacyAPIWarning` from a legacy query API. Resolve it when convenient without broadening the current email-verification work.
+- The account email verification flow is implemented with Mailtrap Email Testing for local SMTP verification. Debug mode prints local codes only for development; production should keep debug off and use real email sending credentials.
+- New registrations require a unique email. Verified users can publish posts immediately, unverified users may browse but cannot create/edit posts, and admins can toggle reported post visibility without deleting posts.
+- The report feature includes a `PostReport` table, duplicate-report prevention, an unresolved-report queue, and CSRF-protected admin visibility toggling.
 
 ## Next steps
 
-### Immediate: Integrate real email delivery
+### Immediate: Final demo cleanup
 
-1. Choose an email delivery provider suitable for free or low-cost testing and public use.
-2. Add provider configuration through environment variables only; never store credentials in source control.
-3. Replace or supplement the development-only terminal code path with actual verification email delivery.
-4. Keep terminal code output restricted to Flask debug/development mode and disable it before deployment.
-5. Keep provider and delivery tests on guarded in-memory SQLite and confirm `blog.db` remains unchanged.
+1. Remove or ignore legacy pending/rejected approval references in tests and documentation.
+2. Decide and consistently label existing post statuses: published, hidden, or legacy pending/rejected.
+3. Resolve focused warning cleanup when convenient: SelectField choices, import order, and timezone UTC aliases.
+4. Run the complete 20-test suite and manually verify report/visibility behavior.
+5. Update README/setup instructions and prepare the final GitHub commit.
 
 ### Phase 3: Email provider integration
 
-The local code flow is implemented, manually tested, and covered by automated tests for email updates, success, incorrect codes, expiry, and attempt limits. Mandatory registration email and verified-posting rules are implemented. This phase is complete after real provider delivery is implemented and verified.
+Mailtrap Email Testing is integrated for local SMTP verification and is covered by automated mock tests. Real public email sending remains optional and requires Mailtrap Email Sending or another provider with a verified sender/domain.
 
 ### Phase 4: Public launch and optional features
 
 1. Review form validation, CSRF protection, accessibility, and responsive design.
-2. Resolve the non-blocking import-order warning in `app/routes.py` when convenient.
-3. Choose hosting and configure production settings; evaluate switching to PostgreSQL.
-4. Prepare fresh production secrets, HTTPS, backups, logging, and secure cookie settings; never deploy with Flask debug mode enabled.
-5. Add comments and other optional features after the core publishing and moderation flows are stable.
+2. Choose hosting and configure production settings; evaluate switching to PostgreSQL.
+3. Prepare fresh production secrets, HTTPS, backups, logging, secure cookies, and debug-off configuration.
+4. Add comments and other optional features after the demo publishing and moderation flows are stable.
 
 ## Working notes
 
